@@ -77,6 +77,7 @@ class DiscoverPage extends StatelessWidget {
           Text('نسيب', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: ink)),
           Text('خطوتك الأولى نحو شريك الحياة', style: TextStyle(fontSize: 12, color: Colors.black54)),
         ])),
+        IconButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PartnerSearchPage())), icon: const Icon(Icons.search, color: pink)),
         IconButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage())), icon: const Icon(Icons.settings_outlined, color: ink)),
       ]),
     )),
@@ -141,6 +142,9 @@ class _ProfilePageState extends State<ProfilePage> {
   final idealDetails = TextEditingController();
   String? governorate;
   String? idealGovernorate;
+  String? gender;
+  String? maritalStatus;
+  bool acceptsPolygamy = false;
   @override
   void dispose() {
     name.dispose(); age.dispose(); about.dispose(); job.dispose(); education.dispose(); interests.dispose(); idealAge.dispose(); idealDetails.dispose();
@@ -168,6 +172,10 @@ class _ProfilePageState extends State<ProfilePage> {
     const SizedBox(height: 18),
     section('البيانات الأساسية', Icons.person_outline, [
       field('الاسم', name), field('العمر', age, hint: 'مثال: 28'),
+      DropdownButtonFormField<String>(value: gender, decoration: const InputDecoration(labelText: 'النوع'), items: const [DropdownMenuItem(value: 'رجل', child: Text('رجل')), DropdownMenuItem(value: 'امرأة', child: Text('امرأة'))], onChanged: (v) => setState(() => gender = v)),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(value: maritalStatus, decoration: const InputDecoration(labelText: 'الحالة الاجتماعية'), items: const [DropdownMenuItem(value: 'أعزب', child: Text('أعزب')), DropdownMenuItem(value: 'آنسة', child: Text('آنسة')), DropdownMenuItem(value: 'منفصل', child: Text('منفصل')), DropdownMenuItem(value: 'منفصلة', child: Text('منفصلة')), DropdownMenuItem(value: 'أرمل', child: Text('أرمل')), DropdownMenuItem(value: 'أرملة', child: Text('أرملة')), DropdownMenuItem(value: 'متزوج', child: Text('متزوج'))], onChanged: (v) => setState(() => maritalStatus = v)),
+      if (gender == 'رجل' && maritalStatus == 'متزوج') CheckboxListTile(contentPadding: EdgeInsets.zero, value: acceptsPolygamy, activeColor: pink, title: const Text('أبحث عن زواج ثانٍ / التعدد'), onChanged: (v) => setState(() => acceptsPolygamy = v ?? false)),
       governorateField('المحافظة', governorate, (v) => setState(() => governorate = v)),
       field('العمل / الوظيفة', job), field('المؤهل الدراسي', education),
     ]),
@@ -223,6 +231,56 @@ class _SettingsPageState extends State<SettingsPage> {
   );
 }
 
+class PartnerSearchPage extends StatefulWidget {
+  const PartnerSearchPage({super.key});
+  @override
+  State<PartnerSearchPage> createState() => _PartnerSearchPageState();
+}
+class _PartnerSearchPageState extends State<PartnerSearchPage> {
+  String? status;
+  String? city;
+  String? gender;
+  bool polygamy = false;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('البحث عن الشريك', style: TextStyle(color: ink, fontWeight: FontWeight.w900)), backgroundColor: pale),
+    body: ListView(padding: const EdgeInsets.all(18), children: [
+      const Text('ابحث بالمواصفات المناسبة لك', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 16),
+      DropdownButtonFormField<String>(value: gender, decoration: const InputDecoration(labelText: 'ابحث عن'), items: const [DropdownMenuItem(value: 'رجل', child: Text('رجل')), DropdownMenuItem(value: 'امرأة', child: Text('امرأة'))], onChanged: (v) => setState(() => gender = v)),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(value: status, decoration: const InputDecoration(labelText: 'الحالة الاجتماعية'), items: const [DropdownMenuItem(value: 'أعزب / آنسة', child: Text('أعزب / آنسة')), DropdownMenuItem(value: 'منفصل / منفصلة', child: Text('منفصل / منفصلة')), DropdownMenuItem(value: 'أرمل / أرملة', child: Text('أرمل / أرملة')), DropdownMenuItem(value: 'متزوج', child: Text('متزوج'))], onChanged: (v) => setState(() => status = v)),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(value: city, decoration: const InputDecoration(labelText: 'المحافظة'), items: governorates.map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(), onChanged: (v) => setState(() => city = v)),
+      if (gender == 'رجل') CheckboxListTile(contentPadding: EdgeInsets.zero, activeColor: pink, value: polygamy, title: const Text('إظهار من يقبلون التعدد / الزواج الثاني'), onChanged: (v) => setState(() => polygamy = v ?? false)),
+      const SizedBox(height: 16),
+      FilledButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تطبيق معايير البحث تجريبياً. ربط نتائج البحث الفعلية يحتاج قاعدة بيانات.'))), icon: const Icon(Icons.search), label: const Text('بحث عن شريك'), style: FilledButton.styleFrom(backgroundColor: pink, padding: const EdgeInsets.all(15))),
+    ]),
+  );
+}
+
+class SubscriptionPage extends StatelessWidget {
+  const SubscriptionPage({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('الاشتراك الشهري'), backgroundColor: pale),
+    body: ListView(padding: const EdgeInsets.all(20), children: [
+      Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: const LinearGradient(colors: [Color(0xFFFFD6EB), Color(0xFFE9D8FF), Color(0xFFD9FAFF)])), child: const Column(children: [
+        Icon(Icons.workspace_premium, size: 54, color: purple), SizedBox(height: 12),
+        Text('عضوية نسيب المميزة', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: ink)),
+        SizedBox(height: 8), Text('اشترك شهرياً لفتح الرسائل وبدء محادثات جديدة.', textAlign: TextAlign.center),
+      ])),
+      const SizedBox(height: 18),
+      const ListTile(leading: Icon(Icons.check_circle, color: Colors.green), title: Text('التسجيل وإنشاء الحساب مجاناً')),
+      const ListTile(leading: Icon(Icons.check_circle, color: Colors.green), title: Text('استقبال الرسائل والرد عليها مجاناً')),
+      const ListTile(leading: Icon(Icons.lock_open, color: purple), title: Text('الاشتراك الشهري لفتح إرسال الرسائل وبدء محادثات جديدة')),
+      const SizedBox(height: 12),
+      FilledButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('سيتم تفعيل الدفع بعد تحديد السعر وربط بوابة الدفع.'))), style: FilledButton.styleFrom(backgroundColor: pink, padding: const EdgeInsets.all(16)), child: const Text('الاشتراك الآن')),
+      const Padding(padding: EdgeInsets.only(top: 14), child: Text('لم يتم تحديد سعر الاشتراك بعد. هذه شاشة تجريبية ولا تخصم أي مبلغ.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54))),
+    ]),
+  );
+}
+
 class LikesPage extends StatelessWidget {
   const LikesPage({super.key});
   @override
@@ -231,7 +289,21 @@ class LikesPage extends StatelessWidget {
 class MessagesPage extends StatelessWidget {
   const MessagesPage({super.key});
   @override
-  Widget build(BuildContext context) => const EmptyPage(icon: Icons.forum_outlined, title: 'الرسائل', subtitle: 'ابدأ محادثة بعد وجود قبول متبادل.');
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
+    const Text('الرسائل', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: ink)),
+    const SizedBox(height: 8),
+    const Text('التسجيل مجاني، والرد على الرسائل الواردة مجاني. الاشتراك الشهري مطلوب لبدء محادثات جديدة وفتح المراسلة.', style: TextStyle(color: Colors.black54, height: 1.5)),
+    const SizedBox(height: 18),
+    Card(color: Colors.white, child: ListTile(leading: const CircleAvatar(backgroundColor: Color(0xFFFFD6EB), child: Icon(Icons.person, color: pink)), title: const Text('رسالة واردة تجريبية'), subtitle: const Text('يمكنك الرد مجاناً'), trailing: FilledButton(onPressed: () => _replyInfo(context), style: FilledButton.styleFrom(backgroundColor: pink), child: const Text('رد مجاناً')))),
+    const SizedBox(height: 18),
+    Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: const LinearGradient(colors: [Color(0xFFFFD6EB), Color(0xFFE9D8FF)])), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('افتح باب التعارف 💗', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: ink)),
+      const SizedBox(height: 6), const Text('اشترك شهرياً لبدء محادثات جديدة ومراسلة الأشخاص الذين تهتم بهم.'),
+      const SizedBox(height: 12), FilledButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SubscriptionPage())), icon: const Icon(Icons.workspace_premium), label: const Text('عرض الاشتراك الشهري'), style: FilledButton.styleFrom(backgroundColor: purple)),
+    ])),
+    const Padding(padding: EdgeInsets.only(top: 16), child: Text('واجهة توضيحية: الدفع والرسائل الفعلية غير مربوطين بعد.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54))),
+  ]);
+  static void _replyInfo(BuildContext context) => showDialog<void>(context: context, builder: (_) => AlertDialog(title: const Text('الرد مجاني'), content: const Text('يمكن الرد على الرسائل الواردة مجاناً. تفعيل إرسال الرسائل فعلياً يحتاج ربط خدمة المحادثات.'), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))]));
 }
 class EmptyPage extends StatelessWidget {
   final IconData icon; final String title, subtitle;
